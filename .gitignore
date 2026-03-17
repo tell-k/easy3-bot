@@ -1,0 +1,15 @@
+node_modules/
+
+# IDE設定
+.vscode/
+
+# TypeScriptビルド成果物
+dist/
+tsconfig.tsbuildinfo
+
+# OS生成ファイル
+.DS_Store
+Thumbs.db
+
+# ローカル環境変数
+.env

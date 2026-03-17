@@ -1,0 +1,9 @@
+const FIRESTORE_COLLECTION = "soumu_documents";
+const EMBEDDING_MODEL = "text-embedding-004";
+const EMBEDDING_DIMENSIONS = 768;
+const GENERATION_MODEL = "gemini-2.0-flash";
+const SEARCH_TOP_K = 10;
+const REDMINE_PROJECT = "総務部";
+const REDMINE_TRACKERS = ["手続き", "申請"];
+const BATCH_SIZE = 100;
+const CHUNK_MAX_LENGTH = 1000;
