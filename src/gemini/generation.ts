@@ -1,7 +1,10 @@
+import { GENERATION_MODEL } from "../config/constants";
+import { getGeminiApiKey } from "../config/settings";
+
 /**
  * Gemini Flash でRAG回答を生成する
  */
-function generateAnswer(
+export function generateAnswer(
   question: string,
   contexts: Array<{ title: string; content: string; url: string; sourceType: string }>
 ): string {
@@ -11,7 +14,7 @@ function generateAnswer(
   const contextText = contexts
     .map(
       (c, i) =>
-        `【参照${i + 1}】[${c.sourceType === "wiki" ? "Wiki" : "チケット"}] ${c.title}\nURL: ${c.url}\n${c.content}`
+        `【参照${i + 1}】[${c.sourceType === "wiki" ? "Wiki" : c.sourceType === "news" ? "ニュース" : "チケット"}] ${c.title}\nURL: ${c.url}\n${c.content}`
     )
     .join("\n\n---\n\n");
 

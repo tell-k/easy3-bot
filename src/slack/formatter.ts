@@ -1,13 +1,16 @@
 /**
  * Slack Block Kit でリッチなメッセージを構築する
  */
-function formatAnswerBlocks(
+export function formatAnswerBlocks(
   question: string,
   answer: string,
   sources: Array<{ title: string; url: string; sourceType: string }>
 ): object {
   const sourceLinks = sources
-    .map((s) => `• <${s.url}|${s.title}> (${s.sourceType === "wiki" ? "Wiki" : "チケット"})`)
+    .map(
+      (s) =>
+        `• <${s.url}|${s.title}> (${s.sourceType === "wiki" ? "Wiki" : s.sourceType === "news" ? "ニュース" : "チケット"})`
+    )
     .join("\n");
 
   return {

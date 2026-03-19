@@ -1,7 +1,9 @@
+import { getRedmineApiKey, getRedmineUrl } from "../config/settings";
+
 /**
  * Redmine REST API クライアント
  */
-function redmineFetch(path: string, params: Record<string, string> = {}): any {
+export function redmineFetch(path: string, params: Record<string, string> = {}): any {
   const baseUrl = getRedmineUrl();
   const apiKey = getRedmineApiKey();
 
@@ -9,7 +11,7 @@ function redmineFetch(path: string, params: Record<string, string> = {}): any {
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
     .join("&");
 
-  const url = `${baseUrl}${path}.json${queryString ? "?" + queryString : ""}`;
+  const url = `${baseUrl}${path}.json${queryString ? `?${queryString}` : ""}`;
 
   const response = UrlFetchApp.fetch(url, {
     method: "get",

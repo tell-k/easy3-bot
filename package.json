@@ -3,13 +3,24 @@
   "version": "0.1.0",
   "description": "総務問い合わせBot - Slack + Redmine Wiki/Tickets + Gemini + Firestore",
   "scripts": {
-    "push": "clasp push",
+    "build": "node build.js && cp src/appsscript.json dist/",
+    "push": "npm run build && clasp push",
+    "deploy": "npm run push && clasp deploy -i AKfycbxMQ2AU_jo3RtUbJxXVGZelDDJOToWwNyjhWyuv9r3ERI6ZjDWB6PeFwCys1L1ECWG1tg -d \"$(date '+%Y-%m-%d %H:%M:%S')\"",
     "pull": "clasp pull",
     "open": "clasp open",
-    "login": "clasp login"
+    "login": "clasp login",
+    "lint": "biome check src/ tests/",
+    "format": "biome format --write src/ tests/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.4.7",
     "@google/clasp": "^2.4.2",
-    "@types/google-apps-script": "^1.0.83"
+    "@types/google-apps-script": "^1.0.83",
+    "esbuild": "^0.27.4",
+    "esbuild-gas-plugin": "^0.10.0",
+    "vitest": "^4.1.0"
   }
 }

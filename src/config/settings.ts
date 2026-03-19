@@ -5,7 +5,7 @@
  *   GEMINI_API_KEY, GCP_PROJECT_ID,
  *   SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET
  */
-function getProperty(key: string): string {
+export function getProperty(key: string): string {
   const value = PropertiesService.getScriptProperties().getProperty(key);
   if (!value) {
     throw new Error(`Script property "${key}" is not set`);
@@ -13,22 +13,22 @@ function getProperty(key: string): string {
   return value;
 }
 
-function getRedmineUrl(): string {
+export function getRedmineUrl(): string {
   return getProperty("REDMINE_URL").replace(/\/$/, "");
 }
 
-function getRedmineApiKey(): string {
+export function getRedmineApiKey(): string {
   return getProperty("REDMINE_API_KEY");
 }
 
-function getGeminiApiKey(): string {
+export function getGeminiApiKey(): string {
   return getProperty("GEMINI_API_KEY");
 }
 
-function getGcpProjectId(): string {
+export function getGcpProjectId(): string {
   return getProperty("GCP_PROJECT_ID");
 }
 
-function getSlackSigningSecret(): string {
+export function getSlackSigningSecret(): string {
   return getProperty("SLACK_SIGNING_SECRET");
 }

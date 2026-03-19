@@ -1,17 +1,22 @@
+import { redmineFetch } from "./client";
+
 /**
  * Redmine Wikiページ一覧を取得する
  */
-function getWikiPages(): Array<{ title: string; version: number }> {
-  const result = redmineFetch(`/projects/${encodeURIComponent(REDMINE_PROJECT)}/wiki/index`);
+export function getWikiPages(project: string): Array<{ title: string; version: number }> {
+  const result = redmineFetch(`/projects/${encodeURIComponent(project)}/wiki/index`);
   return result.wiki_pages || [];
 }
 
 /**
  * Wikiページの本文を取得する
  */
-function getWikiPageContent(title: string): { title: string; text: string; updatedOn: string } {
+export function getWikiPageContent(
+  project: string,
+  title: string
+): { title: string; text: string; updatedOn: string } {
   const result = redmineFetch(
-    `/projects/${encodeURIComponent(REDMINE_PROJECT)}/wiki/${encodeURIComponent(title)}`
+    `/projects/${encodeURIComponent(project)}/wiki/${encodeURIComponent(title)}`
   );
   const page = result.wiki_page;
   return {
@@ -24,11 +29,12 @@ function getWikiPageContent(title: string): { title: string; text: string; updat
 /**
  * Wikiページの添付ファイルを取得する
  */
-function getWikiAttachments(
+export function getWikiAttachments(
+  project: string,
   title: string
 ): Array<{ id: number; filename: string; contentUrl: string; contentType: string }> {
   const result = redmineFetch(
-    `/projects/${encodeURIComponent(REDMINE_PROJECT)}/wiki/${encodeURIComponent(title)}`,
+    `/projects/${encodeURIComponent(project)}/wiki/${encodeURIComponent(title)}`,
     { include: "attachments" }
   );
   const attachments = result.wiki_page.attachments || [];

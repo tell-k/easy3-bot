@@ -1,5 +1,5 @@
-interface SoumuDocument {
-  source_type: "wiki" | "ticket";
+export interface SoumuDocument {
+  source_type: "wiki" | "ticket" | "news";
   source_id: string;
   title: string;
   content: string;
@@ -9,7 +9,7 @@ interface SoumuDocument {
   updated_at: string;
 }
 
-interface SearchResult {
+export interface SearchResult {
   document: SoumuDocument;
   distance: number;
 }

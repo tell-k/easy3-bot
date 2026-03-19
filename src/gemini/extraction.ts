@@ -1,7 +1,10 @@
+import { GENERATION_MODEL } from "../config/constants";
+import { getGeminiApiKey } from "../config/settings";
+
 /**
  * Gemini で画像/PDFからテキストを抽出する
  */
-function extractTextFromImage(imageBlob: GoogleAppsScript.Base.Blob): string {
+export function extractTextFromImage(imageBlob: GoogleAppsScript.Base.Blob): string {
   const apiKey = getGeminiApiKey();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GENERATION_MODEL}:generateContent?key=${apiKey}`;
 
@@ -42,37 +45,36 @@ function extractTextFromImage(imageBlob: GoogleAppsScript.Base.Blob): string {
 /**
  * Excel → テキスト抽出（Drive APIでSpreadsheet変換）
  */
-function extractTextFromExcel(fileBlob: GoogleAppsScript.Base.Blob): string {
-  const file = Drive.Files!.create(
+export function extractTextFromExcel(fileBlob: GoogleAppsScript.Base.Blob): string {
+  const file = Drive.Files?.create(
     { name: "temp_convert", mimeType: MimeType.GOOGLE_SHEETS },
     fileBlob
   );
-  const spreadsheet = SpreadsheetApp.openById(file.id!);
+  const fileId = file?.id ?? "";
+  const spreadsheet = SpreadsheetApp.openById(fileId);
   const texts: string[] = [];
 
-  spreadsheet.getSheets().forEach((sheet) => {
+  for (const sheet of spreadsheet.getSheets()) {
     const data = sheet.getDataRange().getValues();
-    texts.push(
-      `[シート: ${sheet.getName()}]\n` +
-        data.map((row) => row.join("\t")).join("\n")
-    );
-  });
+    texts.push(`[シート: ${sheet.getName()}]\n${data.map((row) => row.join("\t")).join("\n")}`);
+  }
 
-  DriveApp.getFileById(file.id!).setTrashed(true);
+  DriveApp.getFileById(fileId).setTrashed(true);
   return texts.join("\n\n");
 }
 
 /**
  * Word → テキスト抽出（Drive APIでDocs変換）
  */
-function extractTextFromWord(fileBlob: GoogleAppsScript.Base.Blob): string {
-  const file = Drive.Files!.create(
+export function extractTextFromWord(fileBlob: GoogleAppsScript.Base.Blob): string {
+  const file = Drive.Files?.create(
     { name: "temp_convert", mimeType: MimeType.GOOGLE_DOCS },
     fileBlob
   );
-  const doc = DocumentApp.openById(file.id!);
+  const fileId = file?.id ?? "";
+  const doc = DocumentApp.openById(fileId);
   const text = doc.getBody().getText();
 
-  DriveApp.getFileById(file.id!).setTrashed(true);
+  DriveApp.getFileById(fileId).setTrashed(true);
   return text;
 }

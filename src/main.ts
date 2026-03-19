@@ -5,13 +5,27 @@
  * Firestore ベクトル検索 + Gemini で回答を生成して返す
  */
 
+import {
+  checkIndexStatus,
+  cleanupTriggers,
+  indexTicketsBatch,
+  indexWikiPages,
+  runDailySync,
+  runFullIndex,
+} from "./batch/indexer";
+import { getProperty } from "./config/settings";
+import { indexAllNews, notifyAndIndexNews, notifyAndIndexNewsIfWorkday } from "./notify/news";
+import { processAndReply } from "./slack/handler";
+
+declare const global: {
+  [key: string]: (...args: any[]) => any;
+};
+
 /**
  * Slack Event Subscriptions の POST リクエストハンドラー
  * 3秒以内に200を返す必要があるため、処理は非同期トリガーで実行する
  */
-function doPost(
-  e: GoogleAppsScript.Events.DoPost
-): GoogleAppsScript.Content.TextOutput {
+export function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Content.TextOutput {
   // トークン認証（GASではリクエストヘッダーが取得できないためクエリパラメータで検証）
   const token = e.parameter.token;
   const expectedToken = getProperty("API_TOKEN");
@@ -47,14 +61,8 @@ function doPost(
       if (question) {
         // PropertiesServiceにリクエストを保存し、即時トリガーで非同期処理
         const requestData = JSON.stringify({ question, channel, threadTs });
-        PropertiesService.getScriptProperties().setProperty(
-          "PENDING_REQUEST",
-          requestData
-        );
-        ScriptApp.newTrigger("processPendingRequest")
-          .timeBased()
-          .after(1)
-          .create();
+        PropertiesService.getScriptProperties().setProperty("PENDING_REQUEST", requestData);
+        ScriptApp.newTrigger("processPendingRequest").timeBased().after(1).create();
       }
     }
   }
@@ -66,7 +74,7 @@ function doPost(
 /**
  * 非同期トリガーから呼ばれる処理
  */
-function processPendingRequest(): void {
+export function processPendingRequest(): void {
   // トリガーを掃除
   cleanupTriggers("processPendingRequest");
 
@@ -84,14 +92,33 @@ function processPendingRequest(): void {
  * 定期実行トリガーのセットアップ
  * GASエディタから手動で1回実行する
  */
-function setupDailyTrigger(): void {
+export function setupDailyTrigger(): void {
   cleanupTriggers("runDailySync");
+  cleanupTriggers("notifyAndIndexNewsIfWorkday");
 
-  ScriptApp.newTrigger("runDailySync")
+  // 毎日AM3:00 データ同期
+  ScriptApp.newTrigger("runDailySync").timeBased().everyDays(1).atHour(3).create();
+
+  // 毎週月曜AM9:00 ニュース通知（祝日は関数内でスキップ）
+  ScriptApp.newTrigger("notifyAndIndexNewsIfWorkday")
     .timeBased()
-    .everyDays(1)
-    .atHour(3)
+    .everyWeeks(1)
+    .onWeekDay(ScriptApp.WeekDay.MONDAY)
+    .atHour(9)
     .create();
 
-  Logger.log("日次同期トリガーを設定しました（毎日3:00）");
+  Logger.log("トリガーを設定しました（同期: 毎日3:00、ニュース通知: 毎週月曜9:00）");
 }
+
+// GASがトップレベル関数として認識するためにglobalに登録
+global.doPost = doPost;
+global.processPendingRequest = processPendingRequest;
+global.setupDailyTrigger = setupDailyTrigger;
+global.runFullIndex = runFullIndex;
+global.runDailySync = runDailySync;
+global.indexWikiPages = indexWikiPages;
+global.indexTicketsBatch = indexTicketsBatch;
+global.indexAllNews = indexAllNews;
+global.notifyAndIndexNewsIfWorkday = notifyAndIndexNewsIfWorkday;
+global.notifyAndIndexNews = notifyAndIndexNews;
+global.checkIndexStatus = checkIndexStatus;

@@ -14,6 +14,7 @@ RedmineのWiki・チケットを情報ソースとした総務問い合わせBot
 ## データソース
 - Redmine Wiki: 約100ページ（「総務部」プロジェクト）
 - Redmine チケット: 4735件（トラッカー: 手続き、申請）
+- Redmine ニュース: 総務部プロジェクトのニュース（RAGソース + Slack通知）
 - 添付ファイル: 画像/PDF → Gemini抽出、Excel → SpreadsheetApp変換、Word → Docs変換
 
 ## 設計判断の経緯
@@ -31,8 +32,12 @@ Slack @easy3 → GAS doPost → Gemini Embedding → Firestore KNN検索
 → 関連ドキュメント取得 → Gemini Flash 回答生成 → Slackに投稿
 
 [定期バッチ（毎日3:00）]
-Redmine API → Wiki/チケット/添付取得 → テキスト抽出・チャンク分割
+Redmine API → Wiki/チケット/ニュース/添付取得 → テキスト抽出・チャンク分割
 → Gemini Embedding → Firestore に保存
+
+[ニュース通知（毎日9:00）]
+Redmine API → 前回チェック以降の新規ニュース取得
+→ Firestore にインデックス + Slack チャンネルに通知
 ```
 
 ## スクリプトプロパティ（GASに設定が必要）
@@ -43,6 +48,7 @@ Redmine API → Wiki/チケット/添付取得 → テキスト抽出・チャ�
 - `SLACK_BOT_TOKEN` - Slack Bot User OAuth Token（`xoxb-...`）
 - `SLACK_SIGNING_SECRET` - Slack App Signing Secret
 - `API_TOKEN` - doPost認証用トークン（任意の文字列を生成して設定。Slack Request URLに `?token=xxx` として付与）
+- `NOTIFY_CHANNEL` - ニュース通知先のSlackチャンネルID
 
 ## セットアップ手順
 1. GASプロジェクト作成 → `.clasp.json` の `scriptId` を更新

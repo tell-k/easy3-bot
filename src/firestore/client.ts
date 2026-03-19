@@ -1,3 +1,7 @@
+import { FIRESTORE_COLLECTION, SEARCH_TOP_K } from "../config/constants";
+import { getGcpProjectId } from "../config/settings";
+import type { SearchResult, SoumuDocument } from "./types";
+
 /**
  * Firestore REST API クライアント
  * GASのOAuthトークンを使ってFirestoreにアクセスする
@@ -35,7 +39,7 @@ function toFirestoreVector(embedding: number[]): object {
 /**
  * ドキュメントをupsertする
  */
-function upsertDocument(docId: string, doc: SoumuDocument): void {
+export function upsertDocument(docId: string, doc: SoumuDocument): void {
   const baseUrl = getFirestoreBaseUrl();
   const url = `${baseUrl}/${FIRESTORE_COLLECTION}/${docId}`;
 
@@ -62,7 +66,7 @@ function upsertDocument(docId: string, doc: SoumuDocument): void {
 /**
  * ベクトル検索（KNN）を実行する
  */
-function vectorSearch(
+export function vectorSearch(
   queryEmbedding: number[],
   topK: number = SEARCH_TOP_K
 ): SearchResult[] {
@@ -124,7 +128,7 @@ function vectorSearch(
 /**
  * ドキュメントを削除する
  */
-function deleteDocument(docId: string): void {
+export function deleteDocument(docId: string): void {
   const baseUrl = getFirestoreBaseUrl();
   const url = `${baseUrl}/${FIRESTORE_COLLECTION}/${docId}`;
 
@@ -137,7 +141,7 @@ function deleteDocument(docId: string): void {
 /**
  * コレクション内の全ドキュメント数を取得する（進捗確認用）
  */
-function getDocumentCount(): number {
+export function getDocumentCount(): number {
   const url = `${getFirestoreBaseUrl()}:runAggregationQuery`;
   const query = {
     structuredAggregationQuery: {
@@ -155,8 +159,5 @@ function getDocumentCount(): number {
   });
 
   const results = JSON.parse(response.getContentText());
-  return parseInt(
-    results[0]?.result?.aggregateFields?.count?.integerValue || "0",
-    10
-  );
+  return parseInt(results[0]?.result?.aggregateFields?.count?.integerValue || "0", 10);
 }

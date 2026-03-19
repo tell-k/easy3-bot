@@ -1,4 +1,4 @@
-# easy-soumu-bot セットアップ手順
+# easy3-bot セットアップ手順
 
 ## 前提条件
 
@@ -23,10 +23,10 @@ npx clasp login
 ### 1-2. GAS プロジェクトを作成
 
 ```bash
-npx clasp create --title "easy-soumu-bot" --type webapp --rootDir src
+npx clasp create --title "easy3-bot" --type webapp --rootDir dist
 ```
 
-`.clasp.json` の `scriptId` が自動更新される。
+プロジェクトルートに `.clasp.json` が作成され、`scriptId` が自動設定される。
 
 ### 1-3. GAS にプッシュ
 
@@ -43,8 +43,8 @@ npm run push
 ### 2-1. GCP プロジェクトを作成（既存があればスキップ）
 
 ```bash
-gcloud projects create easy-soumu-bot --name="easy-soumu-bot"
-gcloud config set project easy-soumu-bot
+gcloud projects create easy3-bot --name="easy3-bot"
+gcloud config set project easy3-bot
 ```
 
 ### 2-2. Firestore を有効化
@@ -63,15 +63,48 @@ gcloud firestore indexes composite create \
 ```
 
 > インデックス作成には数分かかる。`gcloud firestore indexes composite list` で状態を確認できる。
+>
+> **`vector-config` が認識されないエラーが出る場合**: `gcloud` のバージョンが古い。`gcloud components update` で更新してから再実行する。
+> 更新できない場合は REST API で直接作成する:
+> ```bash
+> curl -X POST \
+>   "https://firestore.googleapis.com/v1/projects/YOUR_PROJECT_ID/databases/(default)/collectionGroups/soumu_documents/indexes" \
+>   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+>   -H "Content-Type: application/json" \
+>   -d '{
+>     "queryScope": "COLLECTION",
+>     "fields": [
+>       {
+>         "fieldPath": "embedding",
+>         "vectorConfig": {
+>           "dimension": 768,
+>           "flat": {}
+>         }
+>       }
+>     ]
+>   }'
+> ```
 
-### 2-4. GAS プロジェクトと GCP プロジェクトを紐付ける
+### 2-4. OAuth 同意画面を設定
+
+GAS と GCP を紐付ける前に、OAuth 同意画面の設定が必要。
+
+1. https://console.cloud.google.com/apis/credentials/consent にアクセス（対象の GCP プロジェクトを選択）
+2. **「外部」** を選択 → **「作成」**
+3. 必須項目を入力:
+   - **アプリ名**: `easy3-bot`
+   - **ユーザーサポートメール**: 自分のメールアドレス
+   - **デベロッパーの連絡先メールアドレス**: 自分のメールアドレス
+4. **「保存して次へ」** を繰り返して完了
+
+### 2-5. GAS プロジェクトと GCP プロジェクトを紐付ける
 
 1. https://script.google.com で作成した GAS プロジェクトを開く
 2. 左メニュー **「プロジェクトの設定」**
 3. **「Google Cloud Platform（GCP）プロジェクト」** セクション
 4. **「プロジェクトを変更」** → GCP プロジェクト番号を入力
 
-> GCP プロジェクト番号は `gcloud projects describe easy-soumu-bot --format="value(projectNumber)"` で確認できる。
+> GCP プロジェクト番号は `gcloud projects describe easy3-bot --format="value(projectNumber)"` で確認できる。
 
 ---
 
@@ -95,7 +128,7 @@ gcloud firestore indexes composite create \
 | `REDMINE_URL` | `https://redmine.example.com` | Redmine のベース URL |
 | `REDMINE_API_KEY` | `xxxxxxxxxxxxxxxx` | Redmine → 個人設定 → API アクセスキー |
 | `GEMINI_API_KEY` | `AIzaSy...` | 手順3で取得 |
-| `GCP_PROJECT_ID` | `easy-soumu-bot` | GCP プロジェクト ID |
+| `GCP_PROJECT_ID` | `easy3-bot` | GCP プロジェクト ID |
 | `SLACK_BOT_TOKEN` | `xoxb-...` | 手順5-3で取得 |
 | `SLACK_SIGNING_SECRET` | `xxxxxxxx` | 手順5-4で取得 |
 | `API_TOKEN` | 任意の文字列 | `openssl rand -hex 32` 等で生成 |
@@ -146,6 +179,8 @@ gcloud firestore indexes composite create \
 6. アクセスできるユーザー: **全員**
 7. **「デプロイ」**
 8. 表示される **ウェブアプリ URL** をコピー
+
+https://script.google.com/macros/s/AKfycbxMQ2AU_jo3RtUbJxXVGZelDDJOToWwNyjhWyuv9r3ERI6ZjDWB6PeFwCys1L1ECWG1tg/exec
 
 ```
 https://script.google.com/macros/s/AKfycbx.../exec

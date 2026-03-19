@@ -2,12 +2,13 @@
   "compilerOptions": {
     "lib": ["esnext"],
     "target": "esnext",
-    "module": "none",
+    "module": "esnext",
+    "moduleResolution": "node",
     "strict": true,
     "noImplicitAny": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }

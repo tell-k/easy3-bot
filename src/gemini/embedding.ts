@@ -1,7 +1,10 @@
+import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from "../config/constants";
+import { getGeminiApiKey } from "../config/settings";
+
 /**
  * Gemini text-embedding-004 でテキストをベクトル化する
  */
-function generateEmbedding(text: string): number[] {
+export function generateEmbedding(text: string): number[] {
   const apiKey = getGeminiApiKey();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBEDDING_MODEL}:embedContent?key=${apiKey}`;
 
@@ -22,7 +25,7 @@ function generateEmbedding(text: string): number[] {
 /**
  * 複数テキストを一括でembedding化する
  */
-function generateEmbeddingsBatch(texts: string[]): number[][] {
+export function generateEmbeddingsBatch(texts: string[]): number[][] {
   const apiKey = getGeminiApiKey();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBEDDING_MODEL}:batchEmbedContents?key=${apiKey}`;
 
@@ -39,7 +42,5 @@ function generateEmbeddingsBatch(texts: string[]): number[][] {
   });
 
   const result = JSON.parse(response.getContentText());
-  return result.embeddings.map(
-    (e: { values: number[] }) => e.values
-  );
+  return result.embeddings.map((e: { values: number[] }) => e.values);
 }

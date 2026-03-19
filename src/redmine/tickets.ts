@@ -1,18 +1,25 @@
+import { BATCH_SIZE, REDMINE_TRACKERS } from "../config/constants";
+import { redmineFetch } from "./client";
+
 /**
- * 総務部プロジェクトのチケットをページネーションで取得する
+ * プロジェクトのチケットをページネーションで取得する
  */
-function getTickets(
+export function getTickets(
+  project: string,
   offset: number = 0,
   limit: number = BATCH_SIZE
 ): { tickets: any[]; totalCount: number } {
-  const result = redmineFetch("/issues", {
-    project_id: REDMINE_PROJECT,
-    tracker_id: REDMINE_TRACKERS.join("|"),
+  const params: Record<string, string> = {
+    project_id: project,
     status_id: "*",
     offset: String(offset),
     limit: String(limit),
     sort: "updated_on:desc",
-  });
+  };
+  if (REDMINE_TRACKERS.length > 0) {
+    params.tracker_id = REDMINE_TRACKERS.join("|");
+  }
+  const result = redmineFetch("/issues", params);
 
   return {
     tickets: result.issues || [],
@@ -23,9 +30,14 @@ function getTickets(
 /**
  * 特定チケットの詳細を添付ファイル付きで取得する
  */
-function getTicketDetail(
-  issueId: number
-): { id: number; subject: string; description: string; status: string; updatedOn: string; attachments: any[] } {
+export function getTicketDetail(issueId: number): {
+  id: number;
+  subject: string;
+  description: string;
+  status: string;
+  updatedOn: string;
+  attachments: any[];
+} {
   const result = redmineFetch(`/issues/${issueId}`, {
     include: "attachments",
   });
@@ -48,20 +60,24 @@ function getTicketDetail(
 /**
  * 更新日時でフィルタしてチケットを取得（差分更新用）
  */
-function getTicketsUpdatedSince(
+export function getTicketsUpdatedSince(
+  project: string,
   since: string,
   offset: number = 0,
   limit: number = BATCH_SIZE
 ): { tickets: any[]; totalCount: number } {
-  const result = redmineFetch("/issues", {
-    project_id: REDMINE_PROJECT,
-    tracker_id: REDMINE_TRACKERS.join("|"),
+  const params: Record<string, string> = {
+    project_id: project,
     status_id: "*",
     updated_on: `>=${since}`,
     offset: String(offset),
     limit: String(limit),
     sort: "updated_on:desc",
-  });
+  };
+  if (REDMINE_TRACKERS.length > 0) {
+    params.tracker_id = REDMINE_TRACKERS.join("|");
+  }
+  const result = redmineFetch("/issues", params);
 
   return {
     tickets: result.issues || [],

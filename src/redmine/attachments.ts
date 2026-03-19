@@ -1,7 +1,14 @@
+import { getRedmineApiKey } from "../config/settings";
+import {
+  extractTextFromExcel,
+  extractTextFromImage,
+  extractTextFromWord,
+} from "../gemini/extraction";
+
 /**
  * Redmineから添付ファイルをダウンロードしてBlobとして返す
  */
-function downloadAttachment(
+export function downloadAttachment(
   contentUrl: string,
   filename: string
 ): GoogleAppsScript.Base.Blob {
@@ -15,7 +22,7 @@ function downloadAttachment(
 /**
  * 添付ファイルからテキストを抽出する
  */
-function extractTextFromAttachment(
+export function extractTextFromAttachment(
   contentUrl: string,
   filename: string,
   contentType: string
@@ -30,15 +37,13 @@ function extractTextFromAttachment(
       return extractTextFromImage(blob);
     }
     if (
-      contentType ===
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      contentType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
       contentType === "application/vnd.ms-excel"
     ) {
       return extractTextFromExcel(blob);
     }
     if (
-      contentType ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      contentType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
       contentType === "application/msword"
     ) {
       return extractTextFromWord(blob);
